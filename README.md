@@ -36,14 +36,14 @@ Your application needs `spring-boot-starter-data-jpa` as well. SqlWire uses whic
 <dependency>
   <groupId>io.github.brightinhere</groupId>
   <artifactId>sqlwire-spring-boot-starter</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
 **Gradle (Kotlin)**
 
 ```kotlin
-implementation("io.github.brightinhere:sqlwire-spring-boot-starter:0.1.0")
+implementation("io.github.brightinhere:sqlwire-spring-boot-starter:0.2.0")
 ```
 
 ### 2. Write a query
@@ -78,8 +78,6 @@ More examples: [PurchaseRepository](sample/src/main/java/com/example/shop/Purcha
 
 ## JPQL
 
-*New in 0.2.0, which is not released yet.*
-
 Use `@JpqlFile` for queries on your entities instead of your tables:
 
 ```java
@@ -108,13 +106,8 @@ starts, so `SqlFileVerifier` skips these files.
 | 3.5 | yes | not tested | Smaller test suite on 3.5.16 |
 | 3.3 | yes | not tested | Smaller test suite on 3.3.3 |
 
-On Spring Boot 3:
-
-- `@DataJpaTest` works from 0.2.0. With 0.1.0, add `@ImportAutoConfiguration(SqlFileAutoConfiguration.class)` to the test.
-- Paged queries that select `p.*` need a count file. Spring Data derives `count(p.*)`, which MySQL rejects. The same
-  happens with `@Query`.
-
-Other tools:
+On Spring Boot 3, paged queries that select `p.*` need a count file. Spring Data derives `count(p.*)`, which MySQL
+rejects. The same happens with `@Query`.
 
 - **Build tools:** Maven 3.9 and Gradle 9.9.
 - **Databases:** queries are tested on MySQL 8.4, and the SQL check on MySQL 8.4 and PostgreSQL 17. Nothing in
@@ -202,7 +195,7 @@ JPQL files with projections, records, paging, an optional filter and an update.
 
 1. Run the **Release** workflow by hand on GitHub. This is a dry run: it tests, signs and checks the Maven Central login
    without uploading anything.
-2. Create a GitHub release with a tag such as `v0.2.0`. The workflow uploads that version to Maven Central.
+2. Create a GitHub release with a tag such as `v1.2.3`. The workflow uploads that version to Maven Central.
 3. Check it at <https://central.sonatype.com/publishing/deployments> and press **Publish**. This cannot be undone.
 4. Update the version in this README, and move `main` to the next `-SNAPSHOT` version,
    including `sqlwire.version` in `boot3-tests/pom.xml`.

@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.brightinhere</groupId>
   <artifactId>sqlwire-parent</artifactId>
-  <version>0.2.0-SNAPSHOT</version>
+  <version>0.3.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>SqlWire</name>
   <description>Keep your Spring Data JPA queries in .sql files</description>
