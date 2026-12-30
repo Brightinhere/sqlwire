@@ -11,15 +11,16 @@
 
   <dependencies>
     <dependency>
+      <!-- Supplied by the application, so that SqlWire never influences its Spring Boot version -->
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-jpa</artifactId>
+      <scope>provided</scope>
     </dependency>
     <dependency>
-      <!-- Only an IDE hint; not needed at runtime -->
+      <!-- Only an IDE hint, but javac warns applications that use @SqlFile if it is missing -->
       <groupId>org.jetbrains</groupId>
       <artifactId>annotations</artifactId>
       <version>26.1.0</version>
-      <scope>provided</scope>
     </dependency>
 
     <dependency>

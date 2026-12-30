@@ -18,7 +18,26 @@ JOIN customers c ON c.id = o.customer_id
 WHERE o.due_date < CURRENT_DATE - INTERVAL :days DAY;
 ```
 
-Built for Spring Boot 4.1 and Java 17+. No configuration is needed.
+You get SQL highlighting, formatting and completion from your editor, and your repository stays a normal Spring Data
+repository.
+
+## Getting started
+
+### 1. Install it locally
+
+SqlWire is not on Maven Central yet, so build it once on your machine (needs Java 17+ and Maven):
+
+```shell
+git clone https://github.com/Brightinhere/sqlwire.git
+cd sqlwire
+mvn install -DskipTests
+```
+
+### 2. Add the dependency
+
+Your application needs `spring-boot-starter-data-jpa` as well. SqlWire uses whichever version you have.
+
+**Maven**
 
 ```xml
 <dependency>
@@ -28,7 +47,58 @@ Built for Spring Boot 4.1 and Java 17+. No configuration is needed.
 </dependency>
 ```
 
-Not on Maven Central yet. Run `mvn install` to use it locally.
+**Gradle (Kotlin)**
+
+```kotlin
+repositories {
+    mavenLocal() // until SqlWire is on Maven Central
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.brightinhere:sqlwire-spring-boot-starter:0.1.0-SNAPSHOT")
+}
+```
+
+### 3. Write a query
+
+Create `src/main/resources/sql/orders/find-large.sql`:
+
+```sql
+-- Orders of at least :minimum, biggest first
+SELECT *
+FROM orders
+WHERE total >= :minimum
+ORDER BY total DESC;
+```
+
+### 4. Use it
+
+```java
+import io.github.brightinhere.sqlwire.SqlFile;
+
+public interface OrderRepository extends JpaRepository<Order, Long> {
+
+    @SqlFile("/sql/orders/find-large.sql")
+    List<Order> findLarge(@Param("minimum") int minimum);
+}
+```
+
+Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. Next, add
+[one test](#checking-your-sql-in-tests) that checks all your SQL files.
+
+## Supported versions
+
+| Spring Boot | Java 17 | Java 25 | Tested with |
+|---|---|---|---|
+| 4.2 | yes | yes | Full test suite on 4.2.1 |
+| 4.1 | yes | yes | Full test suite on 4.1.4, also on Java 21 |
+| 4.0 | yes | yes | Full test suite on 4.0.11 |
+| 3.5 | basic | not tested | One small web application on 3.5.16. `@DataJpaTest` needs `@ImportAutoConfiguration(SqlFileAutoConfiguration.class)`. |
+
+- **Build tools:** Maven 3.9 and Gradle 9.9.
+- **Databases:** queries are tested on MySQL 8.4, and the SQL check on MySQL 8.4 and PostgreSQL 17. Nothing in
+  `@SqlFile` itself is specific to a database.
 
 ## Behaviour
 
@@ -66,7 +136,10 @@ Tested with MySQL and PostgreSQL. Count queries that Spring Data derives are not
 
 ## Development
 
-`mvn verify` runs the tests against MySQL 8.4 in Docker. To try the small application in `sample/`, start its database with
+`mvn verify` runs all tests. It needs Docker, because they use real MySQL and PostgreSQL databases. To test another
+Spring Boot version, add `-Dspring-boot.version=4.2.1`.
+
+To try the small application in `sample/`, start its database with
 `docker compose -f sample/compose.yaml up -d --wait`, then run `ShopApplication`.
 
 ## License
