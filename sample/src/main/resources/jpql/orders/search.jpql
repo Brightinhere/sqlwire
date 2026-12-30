@@ -1,0 +1,4 @@
+SELECT p
+FROM Purchase p
+WHERE p.total >= :minimum
+  AND (:customer IS NULL OR p.customer = :customer)

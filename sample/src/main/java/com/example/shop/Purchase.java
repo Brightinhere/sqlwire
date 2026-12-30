@@ -29,4 +29,9 @@ public class Purchase {
 	public int getTotal() {
 		return total;
 	}
+
+	@Override
+	public String toString() {
+		return customer + " " + total;
+	}
 }

@@ -1,0 +1,4 @@
+SELECT new com.example.shop.CustomerStats(p.customer, COUNT(p), MAX(p.total))
+FROM Purchase p
+GROUP BY p.customer
+ORDER BY p.customer

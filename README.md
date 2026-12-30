@@ -73,6 +73,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. If you like, add
 [one test](#optional-check-all-your-sql-with-one-test) that checks all your SQL files.
 
+More examples: [PurchaseRepository](sample/src/main/java/com/example/shop/PurchaseRepository.java) and its
+[query files](sample/src/main/resources).
+
 ## JPQL
 
 *New in 0.2.0, which is not released yet.*
@@ -84,8 +87,9 @@ Use `@JpqlFile` for queries on your entities instead of your tables:
 List<Order> findLarge(@Param("minimum") int minimum, Sort sort);
 ```
 
+`src/main/resources/jpql/orders/find-large.jpql`:
+
 ```sql
--- src/main/resources/jpql/orders/find-large.jpql
 SELECT o
 FROM Order o
 WHERE o.total >= :minimum
@@ -173,6 +177,7 @@ Invalid SQL files:
 - GraalVM native images are not supported yet.
 - **Paged queries that start with `WITH`** need a count file. Spring Data cannot derive a correct count query for them.
 - **Comments:** use `--` followed by a space, or `/* */`. MySQL's `#` comments are not removed.
+  JPQL itself has no comments: SqlWire removes them from `.jpql` files too, but your editor may report them as errors.
 - **Quotes inside strings:** write `''`, not `\'`. Hibernate does not understand the backslash form.
 - `SqlFileVerifier` reports files that use `{h-schema}` or `#{#entityName}` as invalid, even though they run.
 - `@SqlFile`, `@JpqlFile` and `@Query` cannot be combined on one method. The application refuses to start.
@@ -190,7 +195,8 @@ mvn -f boot3-tests/pom.xml test -Dspring-boot.version=3.3.3
 ```
 
 To try the small application in `sample/`, start its database with
-`docker compose -f sample/compose.yaml up -d --wait`, then run `ShopApplication`.
+`docker compose -f sample/compose.yaml up -d --wait`, then run `ShopApplication`. It shows SQL and
+JPQL files with projections, records, paging, an optional filter and an update.
 
 ### Releasing
 

@@ -1,0 +1,4 @@
+SELECT p
+FROM Purchase p
+WHERE p.customer = :customer
+ORDER BY p.total DESC
