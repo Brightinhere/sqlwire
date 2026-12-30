@@ -18,8 +18,8 @@ import org.springframework.data.jpa.repository.Query;
  * List<OverdueOrder> findOverdue(@Param("days") int days);
  * }</pre>
  *
- * Behaves like {@code @Query(nativeQuery = true)} in every other respect, so parameters, projections,
- * {@code Pageable} and {@code @Modifying} work as usual.
+ * Behaves like {@code @Query(nativeQuery = true)}, so parameters, projections, {@code Pageable} and
+ * {@code @Modifying} work as usual. Cannot be combined with {@code @Query} on the same method.
  *
  * <p>For methods returning a {@code Page}, the count query is read from a sibling file named
  * {@code find-overdue.count.sql} if there is one, or from {@link #countFile()}. Otherwise Spring Data derives it.

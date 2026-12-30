@@ -43,18 +43,15 @@ class SqlFileVerifierTests {
 
 	@Configuration
 	@EntityScan(basePackageClasses = Order.class)
-	@EnableJpaRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE,
-			classes = BrokenRepository.class), excludeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE,
-			classes = { OrderRepository.class, PlainRepository.class, SqlFileValidationTests.MissingFile.class,
-					SqlFileValidationTests.MissingCountFile.class, SqlFileValidationTests.WrongSuffix.class }))
+	@EnableJpaRepositories(considerNestedRepositories = true, excludeFilters = @Filter(type = FilterType.REGEX,
+			pattern = ".*(OrderRepository|PlainRepository|SqlFileValidationTests.*)"))
 	static class BrokenConfiguration {
 	}
 
 	@Configuration
 	@EntityScan(basePackageClasses = Order.class)
-	@EnableJpaRepositories(considerNestedRepositories = true, excludeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE,
-			classes = { OrderRepository.class, BrokenRepository.class, SqlFileValidationTests.MissingFile.class,
-					SqlFileValidationTests.MissingCountFile.class, SqlFileValidationTests.WrongSuffix.class }))
+	@EnableJpaRepositories(considerNestedRepositories = true, excludeFilters = @Filter(type = FilterType.REGEX,
+			pattern = ".*(OrderRepository|BrokenRepository|SqlFileValidationTests.*)"))
 	static class PlainConfiguration {
 	}
 

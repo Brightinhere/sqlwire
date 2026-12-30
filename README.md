@@ -110,7 +110,7 @@ Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. N
   To share one, or keep it elsewhere, set `countFile`: `@SqlFile(value = "/sql/a.sql", countFile = "/sql/count.sql")`.
 - **Missing files** stop the application at startup, naming the repository method and path.
 - **Comments and closing semicolons** are removed before the query runs. Optimizer hints (`/*+ */`) and MySQL
-  conditional comments (`/*! */`) are kept. If a file contains `\'` or `\"`, its comments are left in place.
+  conditional comments (`/*! */`) are kept.
 - `@DataJpaTest` works without extra setup.
 
 ## Checking your SQL in tests
@@ -133,6 +133,11 @@ Tested with MySQL and PostgreSQL. Count queries that Spring Data derives are not
 - The starter sets `spring.aot.jpa.repositories.enabled=false` by default. Spring Data's build-time generator does not
   know about `@SqlFile` and could silently derive a query from the method name instead. Do not turn it back on.
 - GraalVM native images are not supported yet.
+- **Paged queries that start with `WITH`** need a count file. Spring Data cannot derive a correct count query for them.
+- **Comments:** use `--` followed by a space, or `/* */`. MySQL's `#` comments are not removed.
+- **Quotes inside strings:** write `''`, not `\'`. Hibernate does not understand the backslash form.
+- `SqlFileVerifier` reports files that use `{h-schema}` or `#{#entityName}` as invalid, even though they run.
+- `@SqlFile` and `@Query` cannot be combined on one method. The application refuses to start.
 
 ## Development
 
@@ -141,6 +146,13 @@ Spring Boot version, add `-Dspring-boot.version=4.2.1`.
 
 To try the small application in `sample/`, start its database with
 `docker compose -f sample/compose.yaml up -d --wait`, then run `ShopApplication`.
+
+### Releasing
+
+1. Run the **Release** workflow by hand on GitHub. This is a dry run: it tests, signs and checks the Maven Central login
+   without uploading anything.
+2. Create a GitHub release with a tag such as `v0.1.0`. The workflow uploads that version to Maven Central.
+3. Check it at <https://central.sonatype.com/publishing/deployments> and press **Publish**. This cannot be undone.
 
 ## License
 

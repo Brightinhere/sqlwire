@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactoryBean;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.core.support.PropertiesBasedNamedQueries;
 
 class SqlFileValidationTests {
 
@@ -19,6 +21,12 @@ class SqlFileValidationTests {
 
 	interface MissingCountFile extends Repository<Order, Long> {
 		@SqlFile(value = "/sql/orders/find-large.sql", countFile = "/sql/nope.sql")
+		Order find();
+	}
+
+	interface TwoQueries extends Repository<Order, Long> {
+		@SqlFile("/sql/orders/find-large.sql")
+		@Query("select o from Order o")
 		Order find();
 	}
 
@@ -45,6 +53,20 @@ class SqlFileValidationTests {
 		assertThatThrownBy(() -> processor.postProcessBeforeInitialization(
 				new JpaRepositoryFactoryBean<>(MissingCountFile.class), "missing"))
 				.hasMessageContaining("'/sql/nope.sql' used by MissingCountFile.find was not found");
+	}
+
+	@Test
+	void rejectsASecondQueryAnnotation() {
+		assertThatThrownBy(() -> processor.postProcessBeforeInitialization(
+				new JpaRepositoryFactoryBean<>(TwoQueries.class), "two"))
+				.hasMessageContaining("used by TwoQueries.find would be ignored");
+	}
+
+	@Test
+	void namesFilesWithoutAQuery() {
+		var files = new SqlFileNamedQueries(PropertiesBasedNamedQueries.EMPTY, new DefaultResourceLoader());
+		assertThatThrownBy(() -> files.getQuery("/sql/broken/only-a-comment.sql"))
+				.hasMessage("SQL file '/sql/broken/only-a-comment.sql' does not contain a query");
 	}
 
 	@Test

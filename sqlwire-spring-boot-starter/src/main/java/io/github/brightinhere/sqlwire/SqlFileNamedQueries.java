@@ -39,7 +39,11 @@ class SqlFileNamedQueries implements NamedQueries {
 			return delegate.getQuery(name);
 		}
 		try {
-			return SqlText.clean(resource(name).getContentAsString(StandardCharsets.UTF_8));
+			String sql = SqlText.clean(resource(name).getContentAsString(StandardCharsets.UTF_8));
+			if (sql.isEmpty()) {
+				throw new IllegalStateException("SQL file '" + name + "' does not contain a query");
+			}
+			return sql;
 		}
 		catch (IOException ex) {
 			throw new UncheckedIOException("Could not read SQL file '" + name + "'", ex);
