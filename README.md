@@ -1,5 +1,8 @@
 # SqlWire
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.brightinhere/sqlwire-spring-boot-starter)](https://central.sonatype.com/artifact/io.github.brightinhere/sqlwire-spring-boot-starter)
+[![Tests](https://github.com/Brightinhere/sqlwire/actions/workflows/tests.yml/badge.svg)](https://github.com/Brightinhere/sqlwire/actions/workflows/tests.yml)
+
 Keep your Spring Data JPA queries in real `.sql` files instead of `@Query` strings.
 
 ```java
@@ -23,17 +26,7 @@ repository.
 
 ## Getting started
 
-### 1. Install it locally
-
-SqlWire is not on Maven Central yet, so build it once on your machine (needs Java 17+ and Maven):
-
-```shell
-git clone https://github.com/Brightinhere/sqlwire.git
-cd sqlwire
-mvn install -DskipTests
-```
-
-### 2. Add the dependency
+### 1. Add the dependency
 
 Your application needs `spring-boot-starter-data-jpa` as well. SqlWire uses whichever version you have.
 
@@ -43,24 +36,17 @@ Your application needs `spring-boot-starter-data-jpa` as well. SqlWire uses whic
 <dependency>
   <groupId>io.github.brightinhere</groupId>
   <artifactId>sqlwire-spring-boot-starter</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 **Gradle (Kotlin)**
 
 ```kotlin
-repositories {
-    mavenLocal() // until SqlWire is on Maven Central
-    mavenCentral()
-}
-
-dependencies {
-    implementation("io.github.brightinhere:sqlwire-spring-boot-starter:0.1.0-SNAPSHOT")
-}
+implementation("io.github.brightinhere:sqlwire-spring-boot-starter:0.1.0")
 ```
 
-### 3. Write a query
+### 2. Write a query
 
 Create `src/main/resources/sql/orders/find-large.sql`:
 
@@ -72,7 +58,7 @@ WHERE total >= :minimum
 ORDER BY total DESC;
 ```
 
-### 4. Use it
+### 3. Use it
 
 ```java
 import io.github.brightinhere.sqlwire.SqlFile;
@@ -151,8 +137,9 @@ To try the small application in `sample/`, start its database with
 
 1. Run the **Release** workflow by hand on GitHub. This is a dry run: it tests, signs and checks the Maven Central login
    without uploading anything.
-2. Create a GitHub release with a tag such as `v0.1.0`. The workflow uploads that version to Maven Central.
+2. Create a GitHub release with a tag such as `v0.2.0`. The workflow uploads that version to Maven Central.
 3. Check it at <https://central.sonatype.com/publishing/deployments> and press **Publish**. This cannot be undone.
+4. Update the version in this README, and move `main` to the next `-SNAPSHOT` version.
 
 ## License
 
