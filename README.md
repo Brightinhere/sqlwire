@@ -70,8 +70,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 }
 ```
 
-Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. Next, add
-[one test](#checking-your-sql-in-tests) that checks all your SQL files.
+Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. If you like, add
+[one test](#optional-check-all-your-sql-with-one-test) that checks all your SQL files.
 
 ## Supported versions
 
@@ -99,23 +99,44 @@ Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. N
   conditional comments (`/*! */`) are kept.
 - `@DataJpaTest` works without extra setup.
 
-## Checking your SQL in tests
+## Optional: check all your SQL with one test
 
-Add one test, and typos or renamed columns fail your build instead of production:
+Native queries are normally only checked when they run, whether they are in `@Query` or in a file. With SqlWire, you can
+check all of them with a single test. You write it once, and it picks up new `@SqlFile` queries automatically:
 
 ```java
-@Test
-void sqlFilesAreValid(@Autowired ApplicationContext context) {
-    SqlFileVerifier.verify(context);
+import io.github.brightinhere.sqlwire.SqlFileVerifier;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.ApplicationContext;
+
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE) // use the configured database
+class SqlFilesTest {
+
+    @Test
+    void sqlFilesAreValid(@Autowired ApplicationContext context) {
+        SqlFileVerifier.verify(context);
+    }
 }
 ```
 
-Every `@SqlFile` query is prepared by the database but not run. Use the database you deploy to, with your real schema.
-Tested with MySQL and PostgreSQL. Count queries that Spring Data derives are not checked.
+A typo or renamed column then fails the test, which lists every broken file:
+
+```
+Invalid SQL files:
+  OrderRepository.findLarge (/sql/orders/find-large.sql): Unknown column 'o.totl' in 'where clause'
+```
+
+- The database only prepares each query and never runs it, so this is safe for updates and deletes too.
+- Use the same type of database as in production, with the same tables. Tested with MySQL and PostgreSQL.
+- Count queries are checked if they are in a file, not if Spring Data derives them.
+- On Spring Boot 4, `@DataJpaTest` comes from `spring-boot-starter-data-jpa-test`.
 
 ## Limitations
 
-- Without that test, SQL mistakes surface when the query runs, not at startup.
 - The starter sets `spring.aot.jpa.repositories.enabled=false` by default. Spring Data's build-time generator does not
   know about `@SqlFile` and could silently derive a query from the method name instead. Do not turn it back on.
 - GraalVM native images are not supported yet.
