@@ -10,8 +10,8 @@ import org.springframework.core.env.MapPropertySource;
 /**
  * Turns off Spring Data JPA's build-time repository generation unless the application sets the property itself.
  *
- * <p>The generator does not know about {@link SqlFile}. It would derive a query from the method name instead, so a
- * method such as {@code findByCustomer} would silently ignore its SQL file.
+ * <p>The generator does not know about {@link SqlFile} and {@link JpqlFile}. It would derive a query from the method name instead, so a
+ * method such as {@code findByCustomer} would silently ignore its file.
  */
 class SqlFileEnvironmentPostProcessor implements EnvironmentPostProcessor {
 

@@ -26,3 +26,21 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: mvn -B -ntp verify -Dspring-boot.version=${{ matrix.spring-boot }}
+
+  spring-boot-3:
+    name: Spring Boot ${{ matrix.spring-boot }}, Java 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        spring-boot: ['3.3.3', '3.5.16']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: '17'
+          cache: maven
+      - run: mvn -B -ntp install -DskipTests
+      - run: mvn -B -ntp -f boot3-tests/pom.xml test -Dspring-boot.version=${{ matrix.spring-boot }}

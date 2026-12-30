@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/** Enables {@link SqlFile} on Spring Data JPA repositories. */
+/** Enables {@link SqlFile} and {@link JpqlFile} on Spring Data JPA repositories. */
 @AutoConfiguration
 @ConditionalOnClass(JpaRepository.class)
 public class SqlFileAutoConfiguration {

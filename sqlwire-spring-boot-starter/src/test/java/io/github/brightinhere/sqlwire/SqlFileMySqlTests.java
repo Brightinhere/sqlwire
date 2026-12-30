@@ -13,6 +13,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
@@ -81,6 +82,19 @@ class SqlFileMySqlTests {
 		long before = orders.count();
 		SqlFileVerifier.verify(context);
 		assertThat(orders.count()).isEqualTo(before);
+	}
+
+	@Test
+	void runsJpqlFiles() {
+		assertThat(orders.jpql(20, Sort.by("total"))).extracting(o -> o.total).containsExactly(20, 30, 50);
+	}
+
+	@Test
+	void pagesJpqlWithDerivedSiblingAndExplicitCountQueries() {
+		var page = PageRequest.of(0, 1);
+		assertThat(orders.jpqlPaged(20, page).getTotalElements()).isEqualTo(3);
+		assertThat(orders.jpqlPagedWithSiblingCount(page).getTotalElements()).isEqualTo(104);
+		assertThat(orders.jpqlPagedWithCountFile(20, page).getTotalElements()).isEqualTo(104);
 	}
 
 	@Test

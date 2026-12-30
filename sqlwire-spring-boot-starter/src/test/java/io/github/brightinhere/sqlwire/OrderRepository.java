@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -29,6 +30,18 @@ interface OrderRepository extends JpaRepository<Order, Long> {
 	@SqlFile("/sql/orders/search.sql")
 	List<Order> search(@Param("text") String text, @Param("customers") List<String> customers,
 			@Param("days") int days);
+
+	@JpqlFile("/jpql/orders/find-large.jpql")
+	List<Order> jpql(@Param("minimum") int minimum, Sort sort);
+
+	@JpqlFile("/jpql/orders/find-large.jpql")
+	Page<Order> jpqlPaged(@Param("minimum") int minimum, Pageable pageable);
+
+	@JpqlFile("/jpql/orders/find-all.jpql")
+	Page<Order> jpqlPagedWithSiblingCount(Pageable pageable);
+
+	@JpqlFile(value = "/jpql/orders/find-large.jpql", countFile = "/jpql/orders/find-all.count.jpql")
+	Page<Order> jpqlPagedWithCountFile(@Param("minimum") int minimum, Pageable pageable);
 
 	@Modifying
 	@SqlFile("sql/orders/raise-totals.sql")

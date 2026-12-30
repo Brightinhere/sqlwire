@@ -1,0 +1,4 @@
+-- Don't take :this for a parameter
+SELECT o
+FROM Order o
+WHERE o.total >= :minimum;

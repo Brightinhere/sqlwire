@@ -12,8 +12,8 @@ import org.springframework.data.repository.core.NamedQueries;
 import org.springframework.data.repository.core.support.RepositoryFactoryBeanSupport;
 
 /**
- * Teaches Spring Data's {@link NamedQueries} to read {@code .sql} files, and checks each repository's
- * {@link SqlFile} locations at startup.
+ * Teaches Spring Data's {@link NamedQueries} to read query files, and checks the locations in each repository's
+ * {@link SqlFile} and {@link JpqlFile} annotations at startup.
  */
 class SqlFileBeanPostProcessor implements BeanPostProcessor {
 
@@ -29,13 +29,11 @@ class SqlFileBeanPostProcessor implements BeanPostProcessor {
 			for (Method method : factory.getObjectType().getMethods()) {
 				SqlFile sqlFile = AnnotatedElementUtils.findMergedAnnotation(method, SqlFile.class);
 				if (sqlFile != null) {
-					if (MergedAnnotations.from(method).stream(Query.class).count() > 1) {
-						throw invalid(sqlFile.value(), method, beanName, "would be ignored because of the method's other query annotation");
-					}
-					validate(sqlFile.value(), method, beanName);
-					if (!sqlFile.countFile().isEmpty()) {
-						validate(sqlFile.countFile(), method, beanName);
-					}
+					validate(sqlFile.value(), sqlFile.countFile(), SqlFileNamedQueries.SQL, method, beanName);
+				}
+				JpqlFile jpqlFile = AnnotatedElementUtils.findMergedAnnotation(method, JpqlFile.class);
+				if (jpqlFile != null) {
+					validate(jpqlFile.value(), jpqlFile.countFile(), SqlFileNamedQueries.JPQL, method, beanName);
 				}
 			}
 		}
@@ -50,9 +48,19 @@ class SqlFileBeanPostProcessor implements BeanPostProcessor {
 		return bean;
 	}
 
-	private void validate(String location, Method method, String beanName) {
-		if (!location.endsWith(SqlFileNamedQueries.SUFFIX)) {
-			throw invalid(location, method, beanName, "must end in '.sql'");
+	private void validate(String file, String countFile, String suffix, Method method, String beanName) {
+		if (MergedAnnotations.from(method).stream(Query.class).count() > 1) {
+			throw invalid(file, method, beanName, "could be ignored because of the method's other query annotation");
+		}
+		validate(file, suffix, method, beanName);
+		if (!countFile.isEmpty()) {
+			validate(countFile, suffix, method, beanName);
+		}
+	}
+
+	private void validate(String location, String suffix, Method method, String beanName) {
+		if (!location.endsWith(suffix)) {
+			throw invalid(location, method, beanName, "must end in '" + suffix + "'");
 		}
 		if (!SqlFileNamedQueries.classpathResource(location, resourceLoader).exists()) {
 			throw invalid(location, method, beanName, "was not found on the classpath");
@@ -60,7 +68,7 @@ class SqlFileBeanPostProcessor implements BeanPostProcessor {
 	}
 
 	private static BeanCreationException invalid(String location, Method method, String beanName, String problem) {
-		return new BeanCreationException(beanName, "SQL file '%s' used by %s.%s %s".formatted(location,
+		return new BeanCreationException(beanName, "Query file '%s' used by %s.%s %s".formatted(location,
 				method.getDeclaringClass().getSimpleName(), method.getName(), problem));
 	}
 }

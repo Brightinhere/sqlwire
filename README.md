@@ -3,7 +3,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.brightinhere/sqlwire-spring-boot-starter)](https://central.sonatype.com/artifact/io.github.brightinhere/sqlwire-spring-boot-starter)
 [![Tests](https://github.com/Brightinhere/sqlwire/actions/workflows/tests.yml/badge.svg)](https://github.com/Brightinhere/sqlwire/actions/workflows/tests.yml)
 
-Keep your Spring Data JPA queries in real `.sql` files instead of `@Query` strings.
+Keep your Spring Data JPA queries in real `.sql` and `.jpql` files instead of `@Query` strings.
 
 ```java
 public interface OrderRepository extends JpaRepository<Order, Long> {
@@ -73,6 +73,27 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. If you like, add
 [one test](#optional-check-all-your-sql-with-one-test) that checks all your SQL files.
 
+## JPQL
+
+*New in 0.2.0, which is not released yet.*
+
+Use `@JpqlFile` for queries on your entities instead of your tables:
+
+```java
+@JpqlFile("/jpql/orders/find-large.jpql")
+List<Order> findLarge(@Param("minimum") int minimum, Sort sort);
+```
+
+```sql
+-- src/main/resources/jpql/orders/find-large.jpql
+SELECT o
+FROM Order o
+WHERE o.total >= :minimum
+```
+
+It works like `@SqlFile`, including `find-large.count.jpql` and `countFile`. Spring Data checks JPQL when the application
+starts, so `SqlFileVerifier` skips these files.
+
 ## Supported versions
 
 | Spring Boot | Java 17 | Java 25 | Tested with |
@@ -80,7 +101,16 @@ Call `orderRepository.findLarge(100)` as usual. There is nothing to configure. I
 | 4.2 | yes | yes | Full test suite on 4.2.1 |
 | 4.1 | yes | yes | Full test suite on 4.1.4, also on Java 21 |
 | 4.0 | yes | yes | Full test suite on 4.0.11 |
-| 3.5 | basic | not tested | One small web application on 3.5.16. `@DataJpaTest` needs `@ImportAutoConfiguration(SqlFileAutoConfiguration.class)`. |
+| 3.5 | yes | not tested | Smaller test suite on 3.5.16 |
+| 3.3 | yes | not tested | Smaller test suite on 3.3.3 |
+
+On Spring Boot 3:
+
+- `@DataJpaTest` works from 0.2.0. With 0.1.0, add `@ImportAutoConfiguration(SqlFileAutoConfiguration.class)` to the test.
+- Paged queries that select `p.*` need a count file. Spring Data derives `count(p.*)`, which MySQL rejects. The same
+  happens with `@Query`.
+
+Other tools:
 
 - **Build tools:** Maven 3.9 and Gradle 9.9.
 - **Databases:** queries are tested on MySQL 8.4, and the SQL check on MySQL 8.4 and PostgreSQL 17. Nothing in
@@ -133,23 +163,31 @@ Invalid SQL files:
 - The database only prepares each query and never runs it, so this is safe for updates and deletes too.
 - Use the same type of database as in production, with the same tables. Tested with MySQL and PostgreSQL.
 - Count queries are checked if they are in a file, not if Spring Data derives them.
-- On Spring Boot 4, `@DataJpaTest` comes from `spring-boot-starter-data-jpa-test`.
+- The imports are for Spring Boot 4, where `@DataJpaTest` comes from `spring-boot-starter-data-jpa-test`. On Spring Boot 3
+  both annotations are in `org.springframework.boot.test.autoconfigure`.
 
 ## Limitations
 
 - The starter sets `spring.aot.jpa.repositories.enabled=false` by default. Spring Data's build-time generator does not
-  know about `@SqlFile` and could silently derive a query from the method name instead. Do not turn it back on.
+  know about SqlWire and could silently derive a query from the method name instead. Do not turn it back on.
 - GraalVM native images are not supported yet.
 - **Paged queries that start with `WITH`** need a count file. Spring Data cannot derive a correct count query for them.
 - **Comments:** use `--` followed by a space, or `/* */`. MySQL's `#` comments are not removed.
 - **Quotes inside strings:** write `''`, not `\'`. Hibernate does not understand the backslash form.
 - `SqlFileVerifier` reports files that use `{h-schema}` or `#{#entityName}` as invalid, even though they run.
-- `@SqlFile` and `@Query` cannot be combined on one method. The application refuses to start.
+- `@SqlFile`, `@JpqlFile` and `@Query` cannot be combined on one method. The application refuses to start.
 
 ## Development
 
 `mvn verify` runs all tests. It needs Docker, because they use real MySQL and PostgreSQL databases. To test another
-Spring Boot version, add `-Dspring-boot.version=4.2.1`.
+Spring Boot 4 version, add `-Dspring-boot.version=4.2.1`.
+
+Spring Boot 3 has its own small test project, which uses the installed starter:
+
+```shell
+mvn install -DskipTests
+mvn -f boot3-tests/pom.xml test -Dspring-boot.version=3.3.3
+```
 
 To try the small application in `sample/`, start its database with
 `docker compose -f sample/compose.yaml up -d --wait`, then run `ShopApplication`.
@@ -160,7 +198,8 @@ To try the small application in `sample/`, start its database with
    without uploading anything.
 2. Create a GitHub release with a tag such as `v0.2.0`. The workflow uploads that version to Maven Central.
 3. Check it at <https://central.sonatype.com/publishing/deployments> and press **Publish**. This cannot be undone.
-4. Update the version in this README, and move `main` to the next `-SNAPSHOT` version.
+4. Update the version in this README, and move `main` to the next `-SNAPSHOT` version,
+   including `sqlwire.version` in `boot3-tests/pom.xml`.
 
 ## License
 

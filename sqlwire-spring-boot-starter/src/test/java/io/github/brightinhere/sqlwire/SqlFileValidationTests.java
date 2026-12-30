@@ -24,6 +24,22 @@ class SqlFileValidationTests {
 		Order find();
 	}
 
+	interface SqlInJpqlFile extends Repository<Order, Long> {
+		@JpqlFile("/sql/orders/find-large.sql")
+		Order find();
+	}
+
+	interface MissingJpqlFile extends Repository<Order, Long> {
+		@JpqlFile("/jpql/nope.jpql")
+		Order find();
+	}
+
+	interface BothLanguages extends Repository<Order, Long> {
+		@SqlFile("/sql/orders/find-large.sql")
+		@JpqlFile("/jpql/orders/find-large.jpql")
+		Order find();
+	}
+
 	interface TwoQueries extends Repository<Order, Long> {
 		@SqlFile("/sql/orders/find-large.sql")
 		@Query("select o from Order o")
@@ -59,14 +75,25 @@ class SqlFileValidationTests {
 	void rejectsASecondQueryAnnotation() {
 		assertThatThrownBy(() -> processor.postProcessBeforeInitialization(
 				new JpaRepositoryFactoryBean<>(TwoQueries.class), "two"))
-				.hasMessageContaining("used by TwoQueries.find would be ignored");
+				.hasMessageContaining("used by TwoQueries.find could be ignored");
+	}
+
+	@Test
+	void validatesJpqlFiles() {
+		assertThatThrownBy(() -> processor.postProcessBeforeInitialization(
+				new JpaRepositoryFactoryBean<>(SqlInJpqlFile.class), "jpql")).hasMessageContaining("must end in '.jpql'");
+		assertThatThrownBy(() -> processor.postProcessBeforeInitialization(
+				new JpaRepositoryFactoryBean<>(MissingJpqlFile.class), "jpql"))
+				.hasMessageContaining("'/jpql/nope.jpql' used by MissingJpqlFile.find was not found");
+		assertThatThrownBy(() -> processor.postProcessBeforeInitialization(
+				new JpaRepositoryFactoryBean<>(BothLanguages.class), "jpql")).hasMessageContaining("could be ignored");
 	}
 
 	@Test
 	void namesFilesWithoutAQuery() {
 		var files = new SqlFileNamedQueries(PropertiesBasedNamedQueries.EMPTY, new DefaultResourceLoader());
 		assertThatThrownBy(() -> files.getQuery("/sql/broken/only-a-comment.sql"))
-				.hasMessage("SQL file '/sql/broken/only-a-comment.sql' does not contain a query");
+				.hasMessage("Query file '/sql/broken/only-a-comment.sql' does not contain a query");
 	}
 
 	@Test
